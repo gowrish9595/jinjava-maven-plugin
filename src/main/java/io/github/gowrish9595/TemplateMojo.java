@@ -43,17 +43,18 @@ public class TemplateMojo extends AbstractMojo {
     @Parameter(defaultValue = "true")
     public boolean isFailOnUnKnownVariables;
 
-    JinjavaConfig jinjavaConfig = JinjavaConfig.newBuilder()
-            .withFailOnUnknownTokens(isFailOnUnKnownVariables)
-            .withTrimBlocks(isTrimBlocks)
-            .withLstripBlocks(isLStripBlocks)
-            .build();
-
-    private final Jinjava jinjava = new Jinjava(jinjavaConfig);
+    private Jinjava jinjava;
 
 
     @Override
     public void execute() throws MojoExecutionException {
+        JinjavaConfig jinjavaConfig = JinjavaConfig.newBuilder()
+                .withFailOnUnknownTokens(isFailOnUnKnownVariables)
+                .withTrimBlocks(isTrimBlocks)
+                .withLstripBlocks(isLStripBlocks)
+                .build();
+        jinjava = new Jinjava(jinjavaConfig);
+
         Map<String, Object> variables = readVariableFile();
         List<File> filesInThePath = getResourceFilesInThePath(j2ResourcesDirectory, "j2");
         for (File file : filesInThePath) {
